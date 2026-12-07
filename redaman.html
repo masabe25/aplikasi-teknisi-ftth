@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulator Link Budget FTTH - End to End</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="page-redaman">
+  <header class="site-header site-header-compact">
+    <div class="header-row">
+      <div class="brand">
+        <div class="brand-mark small" aria-hidden="true">FTTH</div>
+        <div class="brand-text">
+          <p class="brand-eyebrow">Simulator Link Budget</p>
+          <h1>Simulator Rantai Jaringan FTTH (End-to-End)</h1>
+        </div>
+      </div>
+      <a class="btn btn-secondary btn-back" href="index.html">&larr; Kembali</a>
+    </div>
+    <p class="header-subtitle">Hitung sisa daya (dBm) dari OLT sampai pelanggan berdasarkan redaman tiap jalur.</p>
+  </header>
+
+  <main class="container">
+    <section class="panel" aria-labelledby="olt-heading">
+      <div class="panel-header">
+        <div>
+          <p class="section-kicker">Sumber Daya</p>
+          <h2 id="olt-heading">Input Daya OLT</h2>
+          <p class="section-desc">Tentukan daya awal OLT (dBm). Daya ini akan dikurangi oleh redaman setiap jalur.</p>
+        </div>
+      </div>
+
+      <div class="olt-row">
+        <div class="form-group">
+          <label for="olt-preset">Pilih Daya OLT</label>
+          <select id="olt-preset">
+            <option value="9">+9 dBm</option>
+            <option value="7">+7 dBm</option>
+            <option value="6">+6 dBm</option>
+            <option value="5" selected>+5 dBm (Default)</option>
+            <option value="4">+4 dBm</option>
+            <option value="3">+3 dBm</option>
+            <option value="custom">Custom...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="olt-power">Daya OLT (dBm)</label>
+          <input type="number" id="olt-power" step="0.01" value="5" inputmode="decimal" />
+          <p class="field-hint">Gunakan nilai positif/negatif sesuai spesifikasi OLT.</p>
+        </div>
+        <div class="form-group olt-action">
+          <label class="label-spacer" aria-hidden="true">Aksi</label>
+          <button type="button" id="btn-olt-default" class="btn btn-secondary">Default (+5 dBm)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="jalur-heading">
+      <div class="panel-header">
+        <div>
+          <p class="section-kicker">Input Rantai Jaringan</p>
+          <h2 id="jalur-heading">Daftar Jalur (End-to-End)</h2>
+          <p class="section-desc">Isi parameter tiap jalur. Loss dihitung per jalur lalu mengurangi daya OLT secara berurutan.</p>
+        </div>
+        <button type="button" id="btn-add-jalur" class="btn btn-primary">+ Tambah Jalur</button>
+      </div>
+
+      <div id="jalur-container" class="jalur-list" aria-live="polite">
+        <!-- Jalur cards dirender oleh script.js -->
+      </div>
+
+      <p id="form-error" class="form-error" role="alert" aria-live="polite"></p>
+
+      <div class="form-actions">
+        <button type="button" id="btn-hitung" class="btn btn-primary">Hitung Link Budget</button>
+        <button type="button" id="btn-reset" class="btn btn-ghost">Reset</button>
+      </div>
+    </section>
+
+    <section id="result-section" class="panel panel-result hidden" aria-labelledby="result-heading">
+      <div class="panel-header">
+        <div>
+          <p class="section-kicker">Hasil Perhitungan</p>
+          <h2 id="result-heading">Hasil Per Jalur & Daya Akhir</h2>
+          <p class="section-desc">Menampilkan loss per jalur, daya sisa setelah tiap jalur, dan daya akhir di pelanggan.</p>
+        </div>
+        <div class="total-badge" aria-live="polite">
+          <span class="total-label">Daya Akhir Pelanggan</span>
+          <span class="total-value"><span id="final-power-top">0.00</span> <small>dBm</small></span>
+        </div>
+      </div>
+
+      <div class="summary-cards">
+        <div class="summary-card">
+          <span class="summary-label">Daya OLT</span>
+          <span class="summary-value" id="summary-olt">+0.00 dBm</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Total Loss</span>
+          <span class="summary-value loss" id="summary-total-loss">0.00 dB</span>
+        </div>
+        <div class="summary-card" id="summary-final-card">
+          <span class="summary-label">Daya Akhir di Pelanggan</span>
+          <span class="summary-value" id="summary-final-power">0.00 dBm</span>
+          <span class="summary-status" id="summary-status">-</span>
+        </div>
+      </div>
+
+      <div class="visualization-wrap">
+        <div id="visualization" class="visualization" aria-label="Visualisasi rantai jalur end-to-end">
+          <p class="viz-placeholder">Hasil visualisasi akan muncul di sini setelah perhitungan.</p>
+        </div>
+      </div>
+
+      <div class="result-table-wrap">
+        <h3 class="subheading">Rincian Per Jalur (Akumulasi Daya)</h3>
+        <div id="result-list" class="result-list">
+          <!-- Hasil per jalur dirender oleh script.js -->
+        </div>
+      </div>
+
+      <div class="total-summary">
+        <div class="total-summary-row">
+          <span class="total-summary-label">Total Loss (Jalur 1 s.d. Jalur Terakhir)</span>
+          <span class="total-summary-value"><span id="total-loss-bottom">0.00</span> dB</span>
+        </div>
+        <div class="total-summary-row">
+          <span class="total-summary-label">Daya Akhir di Pelanggan (Daya OLT - Total Loss)</span>
+          <span class="total-summary-value" id="final-power-bottom-wrap"><span id="final-power-bottom">0.00</span> dBm</span>
+        </div>
+        <p class="sensitivity-note" id="sensitivity-note">Batas sensitivitas ONT: -27.00 dBm. Daya akhir di bawah -27.00 dBm dianggap tidak aman (merah).</p>
+      </div>
+
+      <p class="disclaimer" id="disclaimer-text">
+        Hasil perhitungan belum tentu sesuai lapangan dan semua perhitungan menggunakan standar perhitungan Telkom.
+      </p>
+    </section>
+  </main>
+
+  <!-- Popup Konfirmasi -->
+  <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-backdrop" id="confirm-backdrop"></div>
+    <div class="modal-card">
+      <h3 id="confirm-title">Konfirmasi Perhitungan</h3>
+      <p id="confirm-message" class="modal-message">Apakah Anda ingin melanjutkan perhitungan?</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-batal" class="btn btn-secondary">Batal</button>
+        <button type="button" id="btn-ya-test" class="btn btn-primary">Ya / Test</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay hidden" aria-hidden="true">
+    <div class="loading-card" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="loading-text">Menghitung link budget...</p>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Aplikasi Redaman FTTH. Link budget simulator (standar perhitungan Telkom).</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
